@@ -370,6 +370,18 @@ document.querySelectorAll("nav button").forEach(button => {
   });
 });
 
+document.getElementById("prevPage").addEventListener("click", () => {
+  if (currentRendition) {
+    currentRendition.prev();
+  }
+});
+
+document.getElementById("nextPage").addEventListener("click", () => {
+  if (currentRendition) {
+    currentRendition.next();
+  }
+});
+
 (async () => {
   try {
     db = await openDatabase();
