@@ -223,6 +223,51 @@ function transaction(mode, action) {
   });
 }
 
+let currentEpub = null;
+let currentRendition = null;
+
+async function openEpub(book) {
+  const readerArea = document.getElementById("readerArea");
+  const readerTitle = document.getElementById("readerTitle");
+  const readerControls = document.getElementById("readerControls");
+
+  try {
+    document.querySelector('nav button[data-tab="reader"]').click();
+
+    readerTitle.textContent = book.name;
+    readerArea.innerHTML = "<p class='muted'>Abriendo libro...</p>";
+    readerControls.classList.remove("hidden");
+
+    if (currentRendition) {
+      currentRendition.destroy();
+      currentRendition = null;
+    }
+
+    if (currentEpub) {
+      currentEpub.destroy();
+      currentEpub = null;
+    }
+
+    currentEpub = ePub(book.file);
+
+    readerArea.innerHTML = "";
+
+    currentRendition = currentEpub.renderTo("readerArea", {
+      width: "100%",
+      height: "600px",
+      flow: "paginated",
+      spread: "none"
+    });
+
+    await currentRendition.display();
+
+  } catch (error) {
+    readerArea.innerHTML =
+      "<p>No se ha podido abrir este EPUB. Comprueba que el archivo sea válido.</p>";
+    console.error("Error al abrir EPUB:", error);
+  }
+}
+
 async function renderBooks() {
   const books = await transaction("readonly",s => s.getAll());
   const list = document.getElementById("bookList");
@@ -258,6 +303,15 @@ async function renderBooks() {
         renderBooks();
       }
     });
+    if (book.type === "EPUB") {
+  const open = document.createElement("button");
+  open.className = "action secondary";
+  open.textContent = "Leer";
+  open.style.width = "auto";
+  open.style.marginTop = "0";
+  open.addEventListener("click", () => openEpub(book));
+  row.appendChild(open);
+}
 
     row.append(icon,info,remove);
     list.appendChild(row);
