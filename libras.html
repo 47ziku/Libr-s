@@ -382,6 +382,24 @@ document.getElementById("nextPage").addEventListener("click", () => {
   }
 });
 
+let readerFontSize = 100;
+
+document.getElementById("smallerText").addEventListener("click", () => {
+  if (!currentRendition || readerFontSize <= 70) return;
+
+  readerFontSize -= 10;
+  currentRendition.themes.fontSize(readerFontSize + "%");
+  document.getElementById("fontSizeLabel").textContent = readerFontSize + "%";
+});
+
+document.getElementById("largerText").addEventListener("click", () => {
+  if (!currentRendition || readerFontSize >= 160) return;
+
+  readerFontSize += 10;
+  currentRendition.themes.fontSize(readerFontSize + "%");
+  document.getElementById("fontSizeLabel").textContent = readerFontSize + "%";
+});
+
 (async () => {
   try {
     db = await openDatabase();
