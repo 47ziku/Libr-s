@@ -400,6 +400,24 @@ document.getElementById("largerText").addEventListener("click", () => {
   document.getElementById("fontSizeLabel").textContent = readerFontSize + "%";
 });
 
+let readerDarkTheme = false;
+
+document.getElementById("themeReader").addEventListener("click", () => {
+  if (!currentRendition) return;
+
+  readerDarkTheme = !readerDarkTheme;
+
+  if (readerDarkTheme) {
+    currentRendition.themes.override("color", "#eeeeee");
+    currentRendition.themes.override("background", "#202027");
+    document.getElementById("readerArea").style.background = "#202027";
+  } else {
+    currentRendition.themes.override("color", "#242424");
+    currentRendition.themes.override("background", "#ffffff");
+    document.getElementById("readerArea").style.background = "#ffffff";
+  }
+});
+
 (async () => {
   try {
     db = await openDatabase();
