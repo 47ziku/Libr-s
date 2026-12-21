@@ -1,0 +1,17 @@
+PROYECTO RECUPERADO: PDF a EPUB
+
+Este paquete reúne cuatro copias HTML recuperadas de la biblioteca de archivos de ChatGPT.
+No es una exportación del repositorio GitHub original ni incluye otros recursos que no se hayan localizado.
+
+ARCHIVOS:
+- index_actualizado.html (19/10/2026, 12.486 bytes): copia más reciente localizada.
+- index-actualizado.html (18/10/2026, 23:22, 19.146 bytes): versión anterior con opciones adicionales.
+- index.html (18/10/2026, 22:16, 16.155 bytes): otra versión guardada.
+- conversor_pdf_epub.html (18/10/2026, 16:28, 13.792 bytes): versión más antigua localizada.
+
+TECNOLOGÍAS REFERENCIADAS EN EL CÓDIGO:
+PDF.js, JSZip y Tesseract.js (cargadas desde CDN).
+
+IMPORTANTE:
+No se ha certificado todavía cuál de estas versiones funciona correctamente en todos los casos.
+Conserva las cuatro copias en el nuevo repositorio. Recomendación inicial: subir index_actualizado.html como index.html solo después de revisarlo y probarlo; no sobrescribas las copias originales.
