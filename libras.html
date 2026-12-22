@@ -423,6 +423,27 @@ function transaction(mode, action) {
 let currentEpub = null;
 let currentRendition = null;
 
+function saveReadingPosition(bookId, cfi) {
+  if (!db || !bookId || !cfi) return;
+
+  const tx = db.transaction(STORE, "readwrite");
+  const store = tx.objectStore(STORE);
+  const request = store.get(bookId);
+
+  request.onsuccess = () => {
+    const savedBook = request.result;
+
+    if (!savedBook) return;
+
+    savedBook.lastLocation = cfi;
+    store.put(savedBook);
+  };
+
+  tx.onerror = () => {
+    console.error("No se pudo guardar la posición de lectura");
+  };
+}
+
 
 async function openEpub(book) {
   const readerArea = document.getElementById("readerArea");
@@ -464,24 +485,29 @@ async function openEpub(book) {
     });
 
     function updateReaderPosition(location) {
-      const displayed = location?.start?.displayed;
-      const page = displayed?.page;
-      const total = displayed?.total;
+  const displayed = location?.start?.displayed;
+  const page = displayed?.page;
+  const total = displayed?.total;
+  const cfi = location?.start?.cfi;
 
-      if (page && total) {
-        readerPosition.textContent = "Página " + page + " de " + total;
-      } else if (page) {
-        readerPosition.textContent = "Página " + page;
-      } else {
-        readerPosition.textContent = "Lectura";
-      }
-    }
+  if (page && total) {
+    readerPosition.textContent = "Página " + page + " de " + total;
+  } else if (page) {
+    readerPosition.textContent = "Página " + page;
+  } else {
+    readerPosition.textContent = "Lectura";
+  }
 
-    currentRendition.on("relocated", updateReaderPosition);
+  if (cfi) {
+    saveReadingPosition(book.id, cfi);
+  }
+}
 
-    await currentRendition.display();
+currentRendition.on("relocated", updateReaderPosition);
 
-    updateReaderPosition(currentRendition.currentLocation());
+await currentRendition.display(book.lastLocation || undefined);
+
+updateReaderPosition(currentRendition.currentLocation());
 
     const touchLayer = document.getElementById("readerTouchLayer");
 
