@@ -288,7 +288,7 @@ async function openEpub(book) {
 
     readerTitle.textContent = book.name;
     readerArea.innerHTML = "<p class='muted'>Abriendo libro...</p>";
-    readerControls.classList.remove("hidden");
+    readerControls.classList.add("hidden");
 
     if (currentRendition) {
       currentRendition.destroy();
@@ -311,6 +311,14 @@ async function openEpub(book) {
       spread: "none"
     });
 
+    currentRendition.on("rendered", (section, view) => {
+      if (view.document) {
+        view.document.addEventListener("click", () => {
+          readerControls.classList.toggle("hidden");
+        });
+      }
+    });
+
     await currentRendition.display();
 
   } catch (error) {
@@ -318,6 +326,7 @@ async function openEpub(book) {
       "<p>No se ha podido abrir este EPUB. Comprueba que el archivo sea válido.</p>";
     console.error("Error al abrir EPUB:", error);
   }
+}
 }
 
 async function renderBooks() {
