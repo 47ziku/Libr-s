@@ -265,23 +265,30 @@ footer {
 
       <div id="readerTouchLayer"></div>
 
-      <div id="readerControls">
-        <button class="action secondary" id="exitReader">
-  ← Salir de lectura
-</button>
-        <div style="display:flex;gap:10px;align-items:center">
-          <button class="action secondary" id="prevPage">← Anterior</button>
-          <button class="action secondary" id="nextPage">Siguiente →</button>
+            <div id="readerControls">
+
+        <div id="readerTopBar">
+          <button id="exitReader" aria-label="Volver a biblioteca">×</button>
+
+          <div id="readerTopTitle"></div>
+
+          <button id="readerMenuButton" aria-label="Opciones de lectura">···</button>
         </div>
 
-        <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
-          <button class="action secondary" id="smallerText">A−</button>
-          <span id="fontSizeLabel">100%</span>
-          <button class="action secondary" id="largerText">A+</button>
+        <div id="readerOptions" class="hidden">
+          <div class="readerOptionRow">
+            <button id="smallerText">A−</button>
+            <span id="fontSizeLabel">100%</span>
+            <button id="largerText">A+</button>
+          </div>
+
+          <button id="themeReader">Cambiar tema</button>
         </div>
 
-        <button class="action secondary" id="themeReader">Cambiar tema</button>
-        <p class="muted" id="readingPosition">Posición de lectura</p>
+        <div id="readerBottomBar">
+          <span id="readingPosition">Página 1</span>
+        </div>
+
       </div>
 
     </div>
