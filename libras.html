@@ -567,6 +567,7 @@ async function openEpub(book) {
     });
 
     const pageSlider = document.getElementById("pageSlider");
+let isDraggingPageSlider = false;
 
 function updateReaderPosition(location) {
   const displayed = location?.start?.displayed;
@@ -606,17 +607,34 @@ await currentEpub.locations.generate(1000);
 
 updateReaderPosition(currentRendition.currentLocation());
 
+let pageSliderTimer = null;
+
 pageSlider.oninput = () => {
-  readerPosition.textContent = "Posición " + pageSlider.value + "%";
+  isDraggingPageSlider = true;
+
+  const percentage = Number(pageSlider.value) / 100;
+  const cfi = currentEpub.locations.cfiFromPercentage(percentage);
+
+  if (cfi) {
+    clearTimeout(pageSliderTimer);
+
+    pageSliderTimer = setTimeout(() => {
+      currentRendition.display(cfi);
+    }, 150);
+  }
 };
 
 pageSlider.onchange = () => {
+  clearTimeout(pageSliderTimer);
+
   const percentage = Number(pageSlider.value) / 100;
   const cfi = currentEpub.locations.cfiFromPercentage(percentage);
 
   if (cfi) {
     currentRendition.display(cfi);
   }
+
+  isDraggingPageSlider = false;
 };
 
     const touchLayer = document.getElementById("readerTouchLayer");
