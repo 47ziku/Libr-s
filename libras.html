@@ -631,10 +631,15 @@ if (book.type === "EPUB") {
   );
 
   const label = document.createElement("span");
-  label.className = "book-progress-label";
-  label.textContent = percentage > 0
-    ? "Leído: " + percentage + "%"
-    : "Todavía sin empezar";
+label.className = "book-progress-label";
+
+if (percentage >= 100) {
+  label.textContent = "✓ Libro terminado";
+} else if (percentage > 0) {
+  label.textContent = "Leído: " + percentage + "%";
+} else {
+  label.textContent = "Todavía sin empezar";
+}
 
   const track = document.createElement("div");
   track.className = "book-progress-track";
