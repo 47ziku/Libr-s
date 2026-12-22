@@ -603,22 +603,14 @@ document.querySelectorAll("nav button").forEach(button => {
   });
 });
 
+
 document.getElementById("exitReader").addEventListener("click", () => {
   document.body.classList.remove("reading-mode");
-
   document.querySelector('nav button[data-tab="library"]').click();
 });
 
-document.getElementById("prevPage").addEventListener("click", () => {
-  if (currentRendition) {
-    currentRendition.prev();
-  }
-});
-
-document.getElementById("nextPage").addEventListener("click", () => {
-  if (currentRendition) {
-    currentRendition.next();
-  }
+document.getElementById("readerMenuButton").addEventListener("click", () => {
+  document.getElementById("readerOptions").classList.toggle("hidden");
 });
 
 let readerFontSize = 100;
@@ -656,6 +648,7 @@ document.getElementById("themeReader").addEventListener("click", () => {
     document.getElementById("readerArea").style.background = "#ffffff";
   }
 });
+
 
 (async () => {
   try {
