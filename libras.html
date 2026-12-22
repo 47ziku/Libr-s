@@ -373,10 +373,12 @@ async function openEpub(book) {
     });
 
     currentRendition.on("rendered", (section, view) => {
-  view.contents.addEventListener("click", () => {
+  const bookDocument = view.contents.document;
+
+  bookDocument.addEventListener("touchend", () => {
     const controls = document.getElementById("readerControls");
     controls.classList.toggle("hidden");
-  });
+  }, { passive: true });
 });
 
     await currentRendition.display();
