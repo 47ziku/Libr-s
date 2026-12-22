@@ -97,15 +97,47 @@ input[type=file] { width:100%; margin:12px 0; }
   padding:8px;
 }
 #readerArea {
-  min-height:420px;
+  position:relative;
+  width:100%;
+  height:calc(100dvh - 145px);
+  min-height:450px;
   background:#fff;
   color:#242424;
-  border-radius:12px;
+  border-radius:0;
   overflow:hidden;
-  padding:12px;
+  padding:0;
+  touch-action:pan-y;
 }
+
 #readerArea iframe {
   border:0;
+}
+
+#readerArea > div {
+  height:100%;
+}
+
+#readerControls {
+  position:absolute;
+  z-index:20;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:15px;
+  background:rgba(23,59,50,.96);
+  color:white;
+  box-shadow:0 -4px 18px rgba(0,0,0,.18);
+}
+
+#readerControls .action {
+  flex:1;
+  margin-top:0;
+  color:white;
+  border-color:rgba(255,255,255,.5);
+}
+
+#readerControls.hidden {
+  display:none !important;
 }
 #readerControls .action {
   flex:1;
@@ -155,21 +187,29 @@ footer {
 <section id="reader" class="hidden">
   <div class="card">
     <h2 id="readerTitle">Lector de libros</h2>
-    <div id="readerArea">
-      <p class="muted">Selecciona un EPUB de tu biblioteca para comenzar a leer.</p>
-    </div>
-    <div id="readerControls" class="hidden">
-      <div style="display:flex;gap:10px;align-items:center;margin-top:15px">
-        <button class="action secondary" id="prevPage">← Anterior</button>
-        <button class="action secondary" id="nextPage">Siguiente →</button>
+
+    <div id="readerStage">
+
+      <div id="readerArea">
+        <p class="muted">Selecciona un EPUB de tu biblioteca para comenzar a leer.</p>
       </div>
-      <div style="display:flex;gap:12px;align-items:center;margin-top:15px">
-        <button class="action secondary" id="smallerText">A−</button>
-        <span id="fontSizeLabel">100%</span>
-        <button class="action secondary" id="largerText">A+</button>
+
+      <div id="readerControls" class="hidden">
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="action secondary" id="prevPage">← Anterior</button>
+          <button class="action secondary" id="nextPage">Siguiente →</button>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+          <button class="action secondary" id="smallerText">A−</button>
+          <span id="fontSizeLabel">100%</span>
+          <button class="action secondary" id="largerText">A+</button>
+        </div>
+
+        <button class="action secondary" id="themeReader">Cambiar tema</button>
+        <p class="muted" id="readingPosition">Posición de lectura</p>
       </div>
-      <button class="action secondary" id="themeReader">Cambiar tema</button>
-      <p class="muted" id="readingPosition">Posición de lectura</p>
+
     </div>
   </div>
 </section>
