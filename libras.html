@@ -505,7 +505,14 @@ async function openEpub(book) {
 
 currentRendition.on("relocated", updateReaderPosition);
 
-await currentRendition.display(book.lastLocation || undefined);
+const savedBook = await transaction(
+  "readonly",
+  s => s.get(book.id)
+);
+
+const lastLocation = savedBook?.lastLocation || book.lastLocation;
+
+await currentRendition.display(lastLocation || undefined);
 
 updateReaderPosition(currentRendition.currentLocation());
 
