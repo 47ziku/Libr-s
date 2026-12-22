@@ -89,7 +89,37 @@ input[type=file] { width:100%; margin:12px 0; }
 .book-icon { font-size:30px; }
 .book-info { flex:1; min-width:0; }
 .book-info strong { overflow-wrap:anywhere; }
-.book-info small { display:block; color:var(--muted); margin-top:4px; }
+.book-info small {
+  display:block;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.book-progress {
+  margin-top:9px;
+}
+
+.book-progress-label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:5px;
+}
+
+.book-progress-track {
+  width:100%;
+  height:6px;
+  overflow:hidden;
+  border-radius:10px;
+  background:#e4e3da;
+}
+
+.book-progress-fill {
+  height:100%;
+  border-radius:10px;
+  background:var(--accent);
+  transition:width .25s ease;
+}
 .delete {
   border:0;
   background:transparent;
@@ -503,8 +533,9 @@ async function openEpub(book) {
     readerPosition.textContent = "Lectura";
   }
 
-  if (cfi) {
-    saveReadingPosition(book.id, cfi);
+  if (cfi && currentEpub.locations.length() > 0) {
+    const percentage = currentEpub.locations.percentageFromCfi(cfi) * 100;
+    saveReadingPosition(book.id, cfi, Math.round(percentage));
   }
 }
 
@@ -518,6 +549,8 @@ const savedBook = await transaction(
 const lastLocation = savedBook?.lastLocation || book.lastLocation;
 
 await currentRendition.display(lastLocation || undefined);
+
+await currentEpub.locations.generate(1000);
 
 updateReaderPosition(currentRendition.currentLocation());
 
