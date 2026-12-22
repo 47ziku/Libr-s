@@ -96,6 +96,56 @@ input[type=file] { width:100%; margin:12px 0; }
   color:#a33;
   padding:8px;
 }
+
+/* MODO DE LECTURA A PANTALLA COMPLETA */
+
+body.reading-mode {
+  overflow:hidden;
+}
+
+body.reading-mode header,
+body.reading-mode nav,
+body.reading-mode footer {
+  display:none !important;
+}
+
+body.reading-mode main {
+  width:100%;
+  max-width:none;
+  height:100dvh;
+  margin:0;
+  padding:0;
+}
+
+body.reading-mode #reader {
+  display:block !important;
+  margin:0;
+}
+
+body.reading-mode #reader .card {
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+
+body.reading-mode #readerTitle {
+  display:none !important;
+}
+
+body.reading-mode #readerStage {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100dvh;
+  min-height:0;
+  border-radius:0;
+  z-index:100;
+}
+
 #readerStage {
   position:relative;
   width:100%;
@@ -206,6 +256,9 @@ footer {
       </div>
 
       <div id="readerControls">
+        <button class="action secondary" id="exitReader">
+  ← Salir de lectura
+</button>
         <div style="display:flex;gap:10px;align-items:center">
           <button class="action secondary" id="prevPage">← Anterior</button>
           <button class="action secondary" id="nextPage">Siguiente →</button>
@@ -286,6 +339,7 @@ async function openEpub(book) {
     const readerControls = document.getElementById("readerControls");
   try {
     document.querySelector('nav button[data-tab="reader"]').click();
+        document.body.classList.add("reading-mode");
 
     readerTitle.textContent = book.name;
     readerArea.innerHTML = "<p class='muted'>Abriendo libro...</p>";
@@ -307,10 +361,27 @@ async function openEpub(book) {
     readerArea.innerHTML = "";
 
     currentRendition = currentEpub.renderTo("readerArea", {
+
       width: "100%",
+
       height: "100%",
+
       flow: "paginated",
+
       spread: "none"
+
+    });
+
+    currentRendition.on("rendered", (section, contents) => {
+
+      contents.document.addEventListener("click", () => {
+
+        document.getElementById("readerControls")
+
+          .classList.toggle("hidden");
+
+      });
+
     });
 
     await currentRendition.display();
@@ -413,6 +484,7 @@ document.getElementById("importButton").addEventListener("click",importFiles);
 
 document.querySelectorAll("nav button").forEach(button => {
   button.addEventListener("click",() => {
+        document.body.classList.remove("reading-mode");
     document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
     button.classList.add("active");
   
@@ -424,10 +496,10 @@ document.querySelectorAll("nav button").forEach(button => {
   });
 });
 
-document.getElementById("readerArea").addEventListener("click", (event) => {
-  const controls = document.getElementById("readerControls");
+document.getElementById("exitReader").addEventListener("click", () => {
+  document.body.classList.remove("reading-mode");
 
-  controls.classList.toggle("hidden");
+  document.querySelector('nav button[data-tab="library"]').click();
 });
 
 document.getElementById("prevPage").addEventListener("click", () => {
