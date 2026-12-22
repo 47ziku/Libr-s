@@ -614,10 +614,39 @@ async function renderBooks() {
     const info = document.createElement("div");
     info.className = "book-info";
     const title = document.createElement("strong");
-    title.textContent = book.name;
-    const detail = document.createElement("small");
-    detail.textContent = book.type + " · " + (book.size / 1048576).toFixed(2) + " MB";
-    info.append(title,detail);
+title.textContent = book.name;
+
+const detail = document.createElement("small");
+detail.textContent = book.type + " · " + (book.size / 1048576).toFixed(2) + " MB";
+
+info.append(title, detail);
+
+if (book.type === "EPUB") {
+  const progress = document.createElement("div");
+  progress.className = "book-progress";
+
+  const percentage = Math.max(
+    0,
+    Math.min(100, Number(book.lastProgress) || 0)
+  );
+
+  const label = document.createElement("span");
+  label.className = "book-progress-label";
+  label.textContent = percentage > 0
+    ? "Leído: " + percentage + "%"
+    : "Todavía sin empezar";
+
+  const track = document.createElement("div");
+  track.className = "book-progress-track";
+
+  const fill = document.createElement("div");
+  fill.className = "book-progress-fill";
+  fill.style.width = percentage + "%";
+
+  track.appendChild(fill);
+  progress.append(label, track);
+  info.appendChild(progress);
+}
 
     const remove = document.createElement("button");
     remove.className = "delete";
