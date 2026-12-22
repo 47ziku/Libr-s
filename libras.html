@@ -337,7 +337,6 @@ async function openEpub(book) {
     console.error("Error al abrir EPUB:", error);
   }
 }
-}
 
 async function renderBooks() {
   const books = await transaction("readonly",s => s.getAll());
