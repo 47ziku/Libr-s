@@ -361,28 +361,22 @@ async function openEpub(book) {
     readerArea.innerHTML = "";
 
     currentRendition = currentEpub.renderTo("readerArea", {
-
-      width: "100%",
-
-      height: "100%",
-
-      flow: "paginated",
-
-      spread: "none"
-
-    });
-
-    currentRendition.on("click", () => {
-  const controls = document.getElementById("readerControls");
-
-  if (controls.classList.contains("hidden")) {
-    controls.classList.remove("hidden");
-  } else {
-    controls.classList.add("hidden");
-  }
+  width: "100%",
+  height: "100%",
+  flow: "paginated",
+  spread: "none"
 });
 
-    await currentRendition.display();
+await currentRendition.display();
+
+const readerContents = currentRendition.getContents();
+
+readerContents.forEach(contents => {
+  contents.document.addEventListener("touchend", () => {
+    const controls = document.getElementById("readerControls");
+    controls.classList.toggle("hidden");
+  }, { passive: true });
+});
 
   } catch (error) {
     readerArea.innerHTML =
