@@ -423,7 +423,7 @@ function transaction(mode, action) {
 let currentEpub = null;
 let currentRendition = null;
 
-function saveReadingPosition(bookId, cfi) {
+function saveReadingPosition(bookId, cfi, progress) {
   if (!db || !bookId || !cfi) return;
 
   const tx = db.transaction(STORE, "readwrite");
@@ -436,11 +436,16 @@ function saveReadingPosition(bookId, cfi) {
     if (!savedBook) return;
 
     savedBook.lastLocation = cfi;
+
+    if (typeof progress === "number") {
+      savedBook.lastProgress = Math.max(0, Math.min(100, progress));
+    }
+
     store.put(savedBook);
   };
 
   tx.onerror = () => {
-    console.error("No se pudo guardar la posición de lectura");
+    console.error("No se pudo guardar el progreso de lectura");
   };
 }
 
