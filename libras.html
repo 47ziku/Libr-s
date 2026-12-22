@@ -298,13 +298,41 @@ body.reading-mode #readerStage {
   right:0;
   bottom:0;
   display:flex;
-  justify-content:center;
-  padding:18px 10px 12px;
-  background:linear-gradient(to top, rgba(0,0,0,.25), transparent);
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  padding:18px 20px 15px;
+  background:linear-gradient(to top, rgba(0,0,0,.38), transparent);
   color:white;
   font-size:13px;
   text-shadow:0 1px 4px rgba(0,0,0,.8);
   pointer-events:none;
+}
+
+#pageNavigation {
+  display:flex;
+  align-items:center;
+  width:100%;
+  gap:12px;
+  pointer-events:auto;
+}
+
+#pageNavigation span {
+  min-width:25px;
+  text-align:center;
+  color:white;
+  font-size:12px;
+}
+
+#pageSlider {
+  flex:1;
+  width:100%;
+  height:24px;
+  margin:0;
+  accent-color:#b9dfc8;
+  cursor:pointer;
+  touch-action:pan-x;
+  background:transparent;
 }
 
 #readerControls.hidden {
@@ -389,8 +417,24 @@ footer {
         </div>
 
         <div id="readerBottomBar">
-          <span id="readingPosition">Página 1</span>
-        </div>
+  <span id="readingPosition">Página 1</span>
+
+  <div id="pageNavigation">
+    <span id="pageStart">1</span>
+
+    <input
+      id="pageSlider"
+      type="range"
+      min="0"
+      max="100"
+      value="0"
+      step="1"
+      aria-label="Desplazarse por las páginas del libro"
+    >
+
+    <span id="pageEnd">100</span>
+  </div>
+</div>
 
       </div>
 
@@ -519,7 +563,9 @@ async function openEpub(book) {
       spread: "none"
     });
 
-    function updateReaderPosition(location) {
+    const pageSlider = document.getElementById("pageSlider");
+
+function updateReaderPosition(location) {
   const displayed = location?.start?.displayed;
   const page = displayed?.page;
   const total = displayed?.total;
@@ -535,7 +581,10 @@ async function openEpub(book) {
 
   if (cfi && currentEpub.locations.length() > 0) {
     const percentage = currentEpub.locations.percentageFromCfi(cfi) * 100;
-    saveReadingPosition(book.id, cfi, Math.round(percentage));
+    const value = Math.max(0, Math.min(100, Math.round(percentage)));
+
+    pageSlider.value = value;
+    saveReadingPosition(book.id, cfi, value);
   }
 }
 
@@ -553,6 +602,19 @@ await currentRendition.display(lastLocation || undefined);
 await currentEpub.locations.generate(1000);
 
 updateReaderPosition(currentRendition.currentLocation());
+
+pageSlider.oninput = () => {
+  readerPosition.textContent = "Posición " + pageSlider.value + "%";
+};
+
+pageSlider.onchange = () => {
+  const percentage = Number(pageSlider.value) / 100;
+  const cfi = currentEpub.locations.cfiFromPercentage(percentage);
+
+  if (cfi) {
+    currentRendition.display(cfi);
+  }
+};
 
     const touchLayer = document.getElementById("readerTouchLayer");
 
