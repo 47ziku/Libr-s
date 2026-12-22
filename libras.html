@@ -168,8 +168,16 @@ body.reading-mode #readerStage {
   touch-action:pan-y;
 }
 
-#readerArea iframe {
-  border:0;
+#readerTouchLayer {
+  position:absolute;
+  inset:0;
+  z-index:10;
+  background:transparent;
+  touch-action:pan-y;
+}
+
+#readerControls {
+  z-index:20;
 }
 
 #readerControls {
@@ -251,9 +259,11 @@ footer {
 
         <div id="readerStage">
 
-      <div id="readerArea">
+            <div id="readerArea">
         <p class="muted">Selecciona un EPUB de tu biblioteca para comenzar a leer.</p>
       </div>
+
+      <div id="readerTouchLayer"></div>
 
       <div id="readerControls">
         <button class="action secondary" id="exitReader">
@@ -371,12 +381,37 @@ await currentRendition.display();
 
 const readerContents = currentRendition.getContents();
 
-readerContents.forEach(contents => {
-  contents.document.addEventListener("touchend", () => {
-    const controls = document.getElementById("readerControls");
-    controls.classList.toggle("hidden");
-  }, { passive: true });
-});
+const touchLayer = document.getElementById("readerTouchLayer");
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+touchLayer.ontouchstart = (event) => {
+  touchStartX = event.changedTouches[0].screenX;
+  touchStartY = event.changedTouches[0].screenY;
+};
+
+touchLayer.ontouchend = (event) => {
+  const endX = event.changedTouches[0].screenX;
+  const endY = event.changedTouches[0].screenY;
+
+  const differenceX = endX - touchStartX;
+  const differenceY = endY - touchStartY;
+
+  if (Math.abs(differenceX) > 50) {
+    if (differenceX < 0) {
+      currentRendition.next();
+    } else {
+      currentRendition.prev();
+    }
+    return;
+  }
+
+  if (Math.abs(differenceY) < 30) {
+    document.getElementById("readerControls")
+      .classList.toggle("hidden");
+  }
+};
 
   } catch (error) {
     readerArea.innerHTML =
