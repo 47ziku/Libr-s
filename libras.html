@@ -122,21 +122,6 @@ input[type=file] { width:100%; margin:12px 0; }
   border:0;
 }
 
-#readerToggle {
-  position:absolute;
-  z-index:30;
-  top:10px;
-  right:10px;
-  width:auto;
-  margin:0;
-  padding:9px 13px;
-  font-size:13px;
-  background:#173b32;
-  color:white;
-  border:1px solid white;
-  border-radius:10px;
-}
-
 #readerControls {
   position:absolute;
   z-index:20;
@@ -215,10 +200,6 @@ footer {
     <h2 id="readerTitle">Lector de libros</h2>
 
         <div id="readerStage">
-
-      <button id="readerToggle" class="action secondary" type="button">
-        Ocultar controles
-      </button>
 
       <div id="readerArea">
         <p class="muted">Selecciona un EPUB de tu biblioteca para comenzar a leer.</p>
@@ -302,17 +283,14 @@ let currentRendition = null;
 async function openEpub(book) {
   const readerArea = document.getElementById("readerArea");
   const readerTitle = document.getElementById("readerTitle");
-  const readerControls = document.getElementById("readerControls");
-  const readerToggle = document.getElementById("readerToggle");
-
+    const readerControls = document.getElementById("readerControls");
   try {
     document.querySelector('nav button[data-tab="reader"]').click();
 
     readerTitle.textContent = book.name;
     readerArea.innerHTML = "<p class='muted'>Abriendo libro...</p>";
 
-    readerControls.classList.remove("hidden");
-    readerToggle.textContent = "Ocultar controles";
+        readerControls.classList.remove("hidden");
 
     if (currentRendition) {
       currentRendition.destroy();
@@ -446,15 +424,10 @@ document.querySelectorAll("nav button").forEach(button => {
   });
 });
 
-document.getElementById("readerToggle").addEventListener("click", () => {
+document.getElementById("readerArea").addEventListener("click", (event) => {
   const controls = document.getElementById("readerControls");
-  const toggle = document.getElementById("readerToggle");
 
   controls.classList.toggle("hidden");
-
-  toggle.textContent = controls.classList.contains("hidden")
-    ? "Mostrar controles"
-    : "Ocultar controles";
 });
 
 document.getElementById("prevPage").addEventListener("click", () => {
