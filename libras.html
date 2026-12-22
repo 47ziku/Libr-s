@@ -122,6 +122,21 @@ input[type=file] { width:100%; margin:12px 0; }
   border:0;
 }
 
+#readerToggle {
+  position:absolute;
+  z-index:30;
+  top:10px;
+  right:10px;
+  width:auto;
+  margin:0;
+  padding:9px 13px;
+  font-size:13px;
+  background:#173b32;
+  color:white;
+  border:1px solid white;
+  border-radius:10px;
+}
+
 #readerControls {
   position:absolute;
   z-index:20;
@@ -199,13 +214,17 @@ footer {
   <div class="card">
     <h2 id="readerTitle">Lector de libros</h2>
 
-    <div id="readerStage">
+        <div id="readerStage">
+
+      <button id="readerToggle" class="action secondary" type="button">
+        Ocultar controles
+      </button>
 
       <div id="readerArea">
         <p class="muted">Selecciona un EPUB de tu biblioteca para comenzar a leer.</p>
       </div>
 
-      <div id="readerControls" class="hidden">
+      <div id="readerControls">
         <div style="display:flex;gap:10px;align-items:center">
           <button class="action secondary" id="prevPage">← Anterior</button>
           <button class="action secondary" id="nextPage">Siguiente →</button>
@@ -284,13 +303,16 @@ async function openEpub(book) {
   const readerArea = document.getElementById("readerArea");
   const readerTitle = document.getElementById("readerTitle");
   const readerControls = document.getElementById("readerControls");
+  const readerToggle = document.getElementById("readerToggle");
 
   try {
     document.querySelector('nav button[data-tab="reader"]').click();
 
     readerTitle.textContent = book.name;
     readerArea.innerHTML = "<p class='muted'>Abriendo libro...</p>";
-    readerControls.classList.add("hidden");
+
+    readerControls.classList.remove("hidden");
+    readerToggle.textContent = "Ocultar controles";
 
     if (currentRendition) {
       currentRendition.destroy();
@@ -313,23 +335,7 @@ async function openEpub(book) {
       spread: "none"
     });
 
-    currentRendition.on("rendered", (section, view) => {
-      const bookDocument =
-        view.document ||
-        (view.contents && view.contents.document) ||
-        (view.iframe && view.iframe.contentDocument);
-
-      if (bookDocument && !bookDocument.__librasTouchConfigured) {
-        bookDocument.__librasTouchConfigured = true;
-
-        bookDocument.addEventListener("click", () => {
-          readerControls.classList.toggle("hidden");
-        });
-      }
-    });
-
     await currentRendition.display();
-    readerControls.classList.add("hidden");
 
   } catch (error) {
     readerArea.innerHTML =
@@ -438,6 +444,17 @@ document.querySelectorAll("nav button").forEach(button => {
 
     document.getElementById(button.dataset.tab).classList.remove("hidden");
   });
+});
+
+document.getElementById("readerToggle").addEventListener("click", () => {
+  const controls = document.getElementById("readerControls");
+  const toggle = document.getElementById("readerToggle");
+
+  controls.classList.toggle("hidden");
+
+  toggle.textContent = controls.classList.contains("hidden")
+    ? "Mostrar controles"
+    : "Ocultar controles";
 });
 
 document.getElementById("prevPage").addEventListener("click", () => {
