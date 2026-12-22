@@ -128,29 +128,31 @@ input[type=file] { width:100%; margin:12px 0; }
   left:0;
   right:0;
   bottom:0;
-  padding:15px;
-  background:rgba(23,59,50,.96);
+  padding:9px;
+  background:#173b32;
   color:white;
   box-shadow:0 -4px 18px rgba(0,0,0,.18);
+  border-radius:12px;
 }
 
 #readerControls .action {
   flex:1;
+  width:auto;
+  padding:9px 5px;
   margin-top:0;
+  font-size:14px;
+  line-height:1.2;
   color:white;
   border-color:rgba(255,255,255,.5);
 }
 
 #readerControls .muted {
   color:#d5e9df;
+  margin:8px 0 0;
 }
 
 #readerControls.hidden {
   display:none !important;
-}
-#readerControls .action {
-  flex:1;
-  margin-top:0;
 }
 #readerTitle {
   overflow-wrap:anywhere;
@@ -312,14 +314,22 @@ async function openEpub(book) {
     });
 
     currentRendition.on("rendered", (section, view) => {
-      if (view.document) {
-        view.document.addEventListener("click", () => {
+      const bookDocument =
+        view.document ||
+        (view.contents && view.contents.document) ||
+        (view.iframe && view.iframe.contentDocument);
+
+      if (bookDocument && !bookDocument.__librasTouchConfigured) {
+        bookDocument.__librasTouchConfigured = true;
+
+        bookDocument.addEventListener("click", () => {
           readerControls.classList.toggle("hidden");
         });
       }
     });
 
     await currentRendition.display();
+    readerControls.classList.add("hidden");
 
   } catch (error) {
     readerArea.innerHTML =
