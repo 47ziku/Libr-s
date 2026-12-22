@@ -96,14 +96,23 @@ input[type=file] { width:100%; margin:12px 0; }
   color:#a33;
   padding:8px;
 }
-#readerArea {
+#readerStage {
   position:relative;
   width:100%;
-  height:calc(100dvh - 145px);
+  height:calc(100dvh - 190px);
   min-height:450px;
+  overflow:hidden;
+  border-radius:12px;
+  background:#fff;
+}
+
+#readerArea {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
   background:#fff;
   color:#242424;
-  border-radius:0;
   overflow:hidden;
   padding:0;
   touch-action:pan-y;
@@ -111,10 +120,6 @@ input[type=file] { width:100%; margin:12px 0; }
 
 #readerArea iframe {
   border:0;
-}
-
-#readerArea > div {
-  height:100%;
 }
 
 #readerControls {
@@ -134,6 +139,10 @@ input[type=file] { width:100%; margin:12px 0; }
   margin-top:0;
   color:white;
   border-color:rgba(255,255,255,.5);
+}
+
+#readerControls .muted {
+  color:#d5e9df;
 }
 
 #readerControls.hidden {
