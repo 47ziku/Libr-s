@@ -594,14 +594,18 @@ async function openEpub(book) {
     }
 
     currentEpub = ePub(book.file);
-    readerArea.innerHTML = "";
 
-    currentRendition = currentEpub.renderTo("readerArea", {
-      width: "100%",
-      height: "100%",
-      flow: "paginated",
-      spread: "none"
-    });
+// Esperar a que EPUB.js termine de cargar el libro.
+await currentEpub.ready;
+
+readerArea.innerHTML = "";
+
+currentRendition = currentEpub.renderTo("readerArea", {
+  width: "100%",
+  height: "100%",
+  flow: "paginated",
+  spread: "none"
+});
 
     const pageSlider = document.getElementById("pageSlider");
 let isDraggingPageSlider = false;
