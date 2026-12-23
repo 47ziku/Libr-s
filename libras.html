@@ -638,6 +638,16 @@ currentRendition = currentEpub.renderTo("readerArea", {
   spread: "none"
 });
 
+// Crear un segundo EPUB independiente para las miniaturas.
+thumbnailEpub = ePub(book.file);
+
+thumbnailRendition = thumbnailEpub.renderTo(thumbnailContainer, {
+  width: "540px",
+  height: "740px",
+  flow: "paginated",
+  spread: "none"
+});
+
     const pageSlider = document.getElementById("pageSlider");
 let isDraggingPageSlider = false;
 
