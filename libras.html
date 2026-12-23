@@ -656,43 +656,48 @@ readerPosition.textContent = "DIAGNÓSTICO: actualización final...";
 
 updateReaderPosition(currentRendition.currentLocation());
 
-// PRUEBA DE MINIATURA REAL MEDIANTE IFRAME
+// MINIATURA REAL ACTUALIZABLE DEL EPUB
 const pageCarouselTrack = document.getElementById("pageCarouselTrack");
 pageCarouselTrack.replaceChildren();
 
-try {
-  const renderedContents = currentRendition.getContents();
+const thumbnailItem = document.createElement("div");
+thumbnailItem.className = "page-thumbnail active";
 
-  if (!renderedContents.length) {
-    throw new Error("No hay ninguna página disponible.");
+const previewFrame = document.createElement("iframe");
+
+previewFrame.style.width = "540px";
+previewFrame.style.height = "740px";
+previewFrame.style.border = "0";
+previewFrame.style.transform = "scale(0.1)";
+previewFrame.style.transformOrigin = "top left";
+previewFrame.style.pointerEvents = "none";
+
+previewFrame.setAttribute("sandbox", "allow-same-origin");
+
+thumbnailItem.appendChild(previewFrame);
+pageCarouselTrack.appendChild(thumbnailItem);
+
+function updatePageThumbnail() {
+  try {
+    const renderedContents = currentRendition.getContents();
+
+    if (!renderedContents.length) return;
+
+    const pageDocument = renderedContents[0].document;
+
+    previewFrame.srcdoc =
+      pageDocument.documentElement.outerHTML;
+
+    console.log("LIBRAS: miniatura actualizada.");
+
+  } catch (error) {
+    console.error("Error actualizando miniatura:", error);
   }
-
-  const pageDocument = renderedContents[0].document;
-
-  const thumbnailItem = document.createElement("div");
-  thumbnailItem.className = "page-thumbnail active";
-
-  const previewFrame = document.createElement("iframe");
-
-  previewFrame.style.width = "540px";
-  previewFrame.style.height = "740px";
-  previewFrame.style.border = "0";
-  previewFrame.style.transform = "scale(0.1)";
-  previewFrame.style.transformOrigin = "top left";
-  previewFrame.style.pointerEvents = "none";
-
-  previewFrame.setAttribute("sandbox", "allow-same-origin");
-
-  thumbnailItem.appendChild(previewFrame);
-  pageCarouselTrack.appendChild(thumbnailItem);
-
-  previewFrame.srcdoc = pageDocument.documentElement.outerHTML;
-
-  console.log("LIBRAS: prueba de miniatura iniciada.");
-
-} catch (error) {
-  console.error("LIBRAS: error en la miniatura:", error);
 }
+
+currentRendition.on("relocated", updatePageThumbnail);
+
+updatePageThumbnail();
 
 let pageSliderTimer = null;
 
