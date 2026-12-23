@@ -857,21 +857,9 @@ document.querySelectorAll("nav button").forEach(button => {
 
 document.getElementById("exitReader").addEventListener("click", () => {
 
-  // Cerrar y liberar el lector actual.
-  if (currentRendition) {
-    currentRendition.destroy();
-    currentRendition = null;
-  }
-
-  // Liberar el libro abierto.
-  if (currentEpub) {
-    currentEpub.destroy();
-    currentEpub = null;
-  }
-
-  // Limpiar el área de lectura.
-  document.getElementById("readerArea").innerHTML =
-    "<p class='muted'>Selecciona un EPUB de tu biblioteca para comenzar a leer.</p>";
+  // Ocultar el lector sin destruirlo.
+  document.getElementById("readerOptions").classList.add("hidden");
+  document.getElementById("readerControls").classList.remove("hidden");
 
   // Volver a la biblioteca.
   document.body.classList.remove("reading-mode");
