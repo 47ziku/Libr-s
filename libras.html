@@ -642,7 +642,7 @@ await currentRendition.display(lastLocation || undefined);
 
 await currentEpub.locations.generate(1000);
 
-console.log("Vistas EPUB:", currentRendition.views());
+console.log("Vistas EPUB:", currentRendition.views().all());
 
 updateReaderPosition(currentRendition.currentLocation());
 
