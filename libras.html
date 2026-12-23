@@ -645,6 +645,7 @@ const lastLocation = savedBook?.lastLocation || book.lastLocation;
 readerPosition.textContent = "DIAGNÓSTICO: mostrando página...";
 
 await currentRendition.display(lastLocation || undefined);
+console.log("LIBRAS: display terminado");
 
 readerPosition.textContent = "DIAGNÓSTICO: preparando páginas...";
 
