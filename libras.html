@@ -538,6 +538,11 @@ function transaction(mode, action) {
 let currentEpub = null;
 let currentRendition = null;
 
+// Lector independiente para generar miniaturas.
+let thumbnailEpub = null;
+let thumbnailRendition = null;
+let thumbnailContainer = null;
+
 function saveReadingPosition(bookId, cfi, progress) {
   if (!db || !bookId || !cfi) return;
 
@@ -598,6 +603,33 @@ if (currentEpub) {
 
     currentEpub = ePub(book.file);
 readerArea.innerHTML = "";
+
+// Contenedor independiente para generar miniaturas.
+if (thumbnailRendition) {
+  thumbnailRendition.destroy();
+  thumbnailRendition = null;
+}
+
+if (thumbnailEpub) {
+  thumbnailEpub.destroy();
+  thumbnailEpub = null;
+}
+
+if (thumbnailContainer) {
+  thumbnailContainer.remove();
+  thumbnailContainer = null;
+}
+
+thumbnailContainer = document.createElement("div");
+thumbnailContainer.style.position = "fixed";
+thumbnailContainer.style.left = "-2000px";
+thumbnailContainer.style.top = "0";
+thumbnailContainer.style.width = "540px";
+thumbnailContainer.style.height = "740px";
+thumbnailContainer.style.visibility = "hidden";
+thumbnailContainer.style.pointerEvents = "none";
+
+document.body.appendChild(thumbnailContainer);
 
 currentRendition = currentEpub.renderTo("readerArea", {
   width: "100%",
