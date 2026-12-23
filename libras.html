@@ -655,9 +655,50 @@ readerPosition.textContent = "DIAGNÓSTICO: actualización final...";
 
 updateReaderPosition(currentRendition.currentLocation());
 
-// Carrusel preparado para incorporar las miniaturas.
+// PRIMERA MINIATURA REAL DEL EPUB
 const pageCarouselTrack = document.getElementById("pageCarouselTrack");
 pageCarouselTrack.replaceChildren();
+
+try {
+  const renderedContents = currentRendition.getContents();
+
+  if (!renderedContents.length) {
+    throw new Error("No se ha encontrado la página visible.");
+  }
+
+  const pageDocument = renderedContents[0].document;
+
+  const previewCanvas = await html2canvas(pageDocument.body, {
+    backgroundColor: "#ffffff",
+    scale: 0.5,
+    logging: false
+  });
+
+  const thumbnail = document.createElement("canvas");
+  thumbnail.width = 54;
+  thumbnail.height = 74;
+
+  const context = thumbnail.getContext("2d");
+
+  context.drawImage(
+    previewCanvas,
+    0,
+    0,
+    thumbnail.width,
+    thumbnail.height
+  );
+
+  const thumbnailItem = document.createElement("div");
+  thumbnailItem.className = "page-thumbnail active";
+  thumbnailItem.appendChild(thumbnail);
+
+  pageCarouselTrack.appendChild(thumbnailItem);
+
+  console.log("LIBRAS: primera miniatura generada correctamente.");
+
+} catch (error) {
+  console.error("LIBRAS: error al generar la miniatura:", error);
+}
 
 let pageSliderTimer = null;
 
