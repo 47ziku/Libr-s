@@ -644,57 +644,9 @@ await currentEpub.locations.generate(1000);
 
 updateReaderPosition(currentRendition.currentLocation());
 
-// Primera prueba: crear una miniatura real de la página abierta.
+// Carrusel preparado para incorporar las miniaturas.
 const pageCarouselTrack = document.getElementById("pageCarouselTrack");
 pageCarouselTrack.replaceChildren();
-
-try {
-  const thumbnailStatus = document.createElement("div");
-thumbnailStatus.textContent = "Preparando miniatura...";
-thumbnailStatus.style.cssText =
-  "color:white;font-size:12px;padding:20px;text-align:center;";
-
-pageCarouselTrack.appendChild(thumbnailStatus);
-
-try {
-  if (typeof html2canvas !== "function") {
-    throw new Error("No se ha cargado html2canvas.");
-  }
-
-  const contents = currentRendition.getContents();
-  const pageDocument = contents?.[0]?.document;
-
-  if (!pageDocument?.body) {
-    throw new Error("No se encuentra el contenido del EPUB.");
-  }
-
-  const capturePromise = html2canvas(pageDocument.body, {
-    backgroundColor: "#ffffff",
-    scale: 0.15,
-    logging: false,
-    useCORS: true
-  });
-
-  const timeoutPromise = new Promise((resolve, reject) => {
-    setTimeout(() => {
-      reject(new Error("La captura tarda demasiado."));
-    }, 10000);
-  });
-
-  const thumbnailCanvas = await Promise.race([
-    capturePromise,
-    timeoutPromise
-  ]);
-
-  thumbnailCanvas.className = "page-thumbnail active";
-  thumbnailCanvas.setAttribute("aria-label", "Página actual");
-
-  pageCarouselTrack.replaceChildren(thumbnailCanvas);
-
-} catch (error) {
-  thumbnailStatus.textContent = "Error: " + error.message;
-  console.error("Error al crear la miniatura:", error);
-}
 
 let pageSliderTimer = null;
 
