@@ -656,9 +656,43 @@ readerPosition.textContent = "DIAGNÓSTICO: actualización final...";
 
 updateReaderPosition(currentRendition.currentLocation());
 
-// Carrusel preparado para incorporar las miniaturas.
+// PRUEBA DE MINIATURA REAL MEDIANTE IFRAME
 const pageCarouselTrack = document.getElementById("pageCarouselTrack");
 pageCarouselTrack.replaceChildren();
+
+try {
+  const renderedContents = currentRendition.getContents();
+
+  if (!renderedContents.length) {
+    throw new Error("No hay ninguna página disponible.");
+  }
+
+  const pageDocument = renderedContents[0].document;
+
+  const thumbnailItem = document.createElement("div");
+  thumbnailItem.className = "page-thumbnail active";
+
+  const previewFrame = document.createElement("iframe");
+
+  previewFrame.style.width = "540px";
+  previewFrame.style.height = "740px";
+  previewFrame.style.border = "0";
+  previewFrame.style.transform = "scale(0.1)";
+  previewFrame.style.transformOrigin = "top left";
+  previewFrame.style.pointerEvents = "none";
+
+  previewFrame.setAttribute("sandbox", "allow-same-origin");
+
+  thumbnailItem.appendChild(previewFrame);
+  pageCarouselTrack.appendChild(thumbnailItem);
+
+  previewFrame.srcdoc = pageDocument.documentElement.outerHTML;
+
+  console.log("LIBRAS: prueba de miniatura iniciada.");
+
+} catch (error) {
+  console.error("LIBRAS: error en la miniatura:", error);
+}
 
 let pageSliderTimer = null;
 
