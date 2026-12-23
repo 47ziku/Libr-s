@@ -583,15 +583,12 @@ async function openEpub(book) {
     document.getElementById("readerOptions").classList.add("hidden");
     readerPosition.textContent = "Abriendo libro...";
 
-    if (currentRendition) {
-      currentRendition.destroy();
-      currentRendition = null;
-    }
-
     if (currentEpub) {
-      currentEpub.destroy();
-      currentEpub = null;
-    }
+  currentEpub.destroy();
+  currentEpub = null;
+}
+
+currentRendition = null;
 
     currentEpub = ePub(book.file);
 readerArea.innerHTML = "";
