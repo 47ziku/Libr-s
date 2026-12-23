@@ -644,6 +644,33 @@ await currentEpub.locations.generate(1000);
 
 updateReaderPosition(currentRendition.currentLocation());
 
+// Primera prueba: crear una miniatura real de la página abierta.
+const pageCarouselTrack = document.getElementById("pageCarouselTrack");
+pageCarouselTrack.replaceChildren();
+
+try {
+  const contents = currentRendition.getContents();
+  const pageDocument = contents?.[0]?.document;
+
+  if (!pageDocument?.body) {
+    throw new Error("No se ha podido acceder al contenido de la página.");
+  }
+
+  const thumbnailCanvas = await html2canvas(pageDocument.body, {
+    backgroundColor: "#ffffff",
+    scale: 0.25,
+    logging: false
+  });
+
+  thumbnailCanvas.className = "page-thumbnail active";
+  thumbnailCanvas.setAttribute("aria-label", "Página actual");
+
+  pageCarouselTrack.appendChild(thumbnailCanvas);
+
+} catch (error) {
+  console.error("Error al crear la miniatura:", error);
+}
+
 let pageSliderTimer = null;
 
 pageSlider.oninput = () => {
