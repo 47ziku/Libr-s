@@ -687,7 +687,32 @@ const lastLocation = savedBook?.lastLocation || book.lastLocation;
 
 readerPosition.textContent = "DIAGNÓSTICO: mostrando página...";
 
-await currentRendition.display(lastLocation || undefined);
+if (lastLocation) {
+  try {
+    await Promise.race([
+      currentRendition.display(lastLocation),
+      new Promise((resolve, reject) => {
+        setTimeout(() => {
+          reject(new Error("Tiempo agotado recuperando la posición guardada"));
+        }, 6000);
+      })
+    ]);
+
+    console.log("LIBRAS: posición guardada recuperada.");
+
+  } catch (error) {
+    console.warn(
+      "LIBRAS: no se pudo recuperar la posición anterior. Abriendo desde el principio.",
+      error
+    );
+
+    await currentRendition.display();
+  }
+
+} else {
+  await currentRendition.display();
+}
+
 console.log("LIBRAS: display terminado");
 
 readerPosition.textContent = "DIAGNÓSTICO: preparando páginas...";
