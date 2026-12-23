@@ -698,48 +698,48 @@ readerPosition.textContent = "DIAGNÓSTICO: actualización final...";
 
 updateReaderPosition(currentRendition.currentLocation());
 
-// MINIATURA REAL ACTUALIZABLE DEL EPUB
+// MINIATURA REAL CON EL LECTOR EPUB AUXILIAR
 const pageCarouselTrack = document.getElementById("pageCarouselTrack");
 pageCarouselTrack.replaceChildren();
 
 const thumbnailItem = document.createElement("div");
 thumbnailItem.className = "page-thumbnail active";
+thumbnailItem.style.position = "relative";
+thumbnailItem.style.width = "54px";
+thumbnailItem.style.height = "74px";
+thumbnailItem.style.overflow = "hidden";
 
-const previewFrame = document.createElement("iframe");
+thumbnailContainer.style.position = "absolute";
+thumbnailContainer.style.left = "0";
+thumbnailContainer.style.top = "0";
+thumbnailContainer.style.width = "540px";
+thumbnailContainer.style.height = "740px";
+thumbnailContainer.style.transform = "scale(0.1)";
+thumbnailContainer.style.transformOrigin = "top left";
+thumbnailContainer.style.visibility = "visible";
+thumbnailContainer.style.pointerEvents = "none";
 
-previewFrame.style.width = "540px";
-previewFrame.style.height = "740px";
-previewFrame.style.border = "0";
-previewFrame.style.transform = "scale(0.1)";
-previewFrame.style.transformOrigin = "top left";
-previewFrame.style.pointerEvents = "none";
-
-previewFrame.setAttribute("sandbox", "allow-same-origin");
-
-thumbnailItem.appendChild(previewFrame);
+thumbnailItem.appendChild(thumbnailContainer);
 pageCarouselTrack.appendChild(thumbnailItem);
 
-function updatePageThumbnail() {
+async function updatePageThumbnail(location) {
   try {
-    const renderedContents = currentRendition.getContents();
+    const cfi = location?.start?.cfi;
 
-    if (!renderedContents.length) return;
+    if (!cfi || !thumbnailRendition) return;
 
-    const pageDocument = renderedContents[0].document;
+    await thumbnailRendition.display(cfi);
 
-    previewFrame.srcdoc =
-      pageDocument.documentElement.outerHTML;
-
-    console.log("LIBRAS: miniatura actualizada.");
+    console.log("LIBRAS: miniatura EPUB actualizada.");
 
   } catch (error) {
     console.error("Error actualizando miniatura:", error);
   }
 }
 
-currentRendition.on("relocated", updatePageThumbnail);
+await updatePageThumbnail(currentRendition.currentLocation());
 
-updatePageThumbnail();
+currentRendition.on("relocated", updatePageThumbnail);
 
 let pageSliderTimer = null;
 
