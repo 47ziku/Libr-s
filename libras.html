@@ -537,6 +537,47 @@ function transaction(mode, action) {
 let currentEpub = null;
 let currentRendition = null;
 
+// Preparar EPUB para evitar problemas de Blob en Safari.
+async function prepareEpubFile(book) {
+  let fileData = book.file;
+  let fileType = book.fileType || "application/epub+zip";
+
+  // Convertir los libros antiguos que están guardados como Blob.
+  if (fileData instanceof Blob) {
+    fileType = fileData.type || fileType;
+    fileData = await fileData.arrayBuffer();
+
+    // Guardar los datos binarios en IndexedDB.
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      const store = tx.objectStore(STORE);
+      const request = store.get(book.id);
+
+      request.onsuccess = () => {
+        const savedBook = request.result;
+
+        if (savedBook) {
+          savedBook.file = fileData;
+          savedBook.fileType = fileType;
+          store.put(savedBook);
+        }
+      };
+
+      request.onerror = () => reject(request.error);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+
+    // Actualizar también el libro que tenemos en memoria.
+    book.file = fileData;
+    book.fileType = fileType;
+  }
+
+  // Reconstruir un Blob nuevo para EPUB.js.
+  return new Blob([fileData], { type: fileType });
+}
+
 function saveReadingPosition(bookId, cfi, progress) {
   if (!db || !bookId || !cfi) return;
 
@@ -595,7 +636,9 @@ if (currentEpub) {
   currentEpub = null;
 }
 
-    currentEpub = ePub(book.file);
+    const epubFile = await prepareEpubFile(book);
+
+currentEpub = ePub(epubFile);
 readerArea.innerHTML = "";
 
 currentRendition = currentEpub.renderTo("readerArea", {
