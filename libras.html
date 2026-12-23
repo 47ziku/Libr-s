@@ -594,10 +594,6 @@ async function openEpub(book) {
     }
 
     currentEpub = ePub(book.file);
-
-// Esperar a que EPUB.js termine de cargar el libro.
-await currentEpub.ready;
-
 readerArea.innerHTML = "";
 
 currentRendition = currentEpub.renderTo("readerArea", {
