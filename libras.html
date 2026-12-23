@@ -312,19 +312,57 @@ body.reading-mode #readerStage {
   pointer-events:none;
 }
 
-#pageNavigation {
-  display:flex;
-  align-items:center;
+#pageCarousel {
   width:100%;
-  gap:12px;
+  height:100px;
+  overflow-x:auto;
+  overflow-y:hidden;
   pointer-events:auto;
+  touch-action:pan-x;
+  scrollbar-width:none;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
 }
 
-#pageNavigation span {
-  min-width:25px;
-  text-align:center;
-  color:white;
-  font-size:12px;
+#pageCarousel::-webkit-scrollbar {
+  display:none;
+}
+
+#pageCarouselTrack {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:max-content;
+  min-width:100%;
+  padding:12px calc(50% - 27px);
+}
+
+.page-thumbnail {
+  flex:0 0 54px;
+  width:54px;
+  height:74px;
+  overflow:hidden;
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:5px;
+  background:#f5f2e9;
+  opacity:.65;
+  transform:scale(.85);
+  transition:transform .15s ease, opacity .15s ease;
+  scroll-snap-align:center;
+}
+
+.page-thumbnail.active {
+  opacity:1;
+  transform:scale(1.15);
+  border-color:#b9dfc8;
+  box-shadow:0 0 10px rgba(185,223,200,.35);
+}
+
+.page-thumbnail canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
 }
 
 #pageSlider {
@@ -422,21 +460,19 @@ footer {
         <div id="readerBottomBar">
   <span id="readingPosition">Página 1</span>
 
-  <div id="pageNavigation">
-    <span id="pageStart">1</span>
-
-    <input
-      id="pageSlider"
-      type="range"
-      min="0"
-      max="100"
-      value="0"
-      step="1"
-      aria-label="Desplazarse por las páginas del libro"
-    >
-
-    <span id="pageEnd">100</span>
+  <div id="pageCarousel">
+    <div id="pageCarouselTrack"></div>
   </div>
+
+  <input
+    id="pageSlider"
+    type="range"
+    min="0"
+    max="100"
+    value="0"
+    step="1"
+    aria-label="Desplazarse por las páginas del libro"
+  >
 </div>
 
       </div>
