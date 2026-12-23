@@ -628,6 +628,8 @@ function updateReaderPosition(location) {
 
 currentRendition.on("relocated", updateReaderPosition);
 
+readerPosition.textContent = "DIAGNÓSTICO: recuperando posición...";
+
 const savedBook = await transaction(
   "readonly",
   s => s.get(book.id)
@@ -635,9 +637,15 @@ const savedBook = await transaction(
 
 const lastLocation = savedBook?.lastLocation || book.lastLocation;
 
+readerPosition.textContent = "DIAGNÓSTICO: mostrando página...";
+
 await currentRendition.display(lastLocation || undefined);
 
+readerPosition.textContent = "DIAGNÓSTICO: preparando páginas...";
+
 await currentEpub.locations.generate(1000);
+
+readerPosition.textContent = "DIAGNÓSTICO: actualización final...";
 
 updateReaderPosition(currentRendition.currentLocation());
 
