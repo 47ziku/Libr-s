@@ -642,6 +642,8 @@ await currentRendition.display(lastLocation || undefined);
 
 await currentEpub.locations.generate(1000);
 
+console.log("Vistas EPUB:", currentRendition.views());
+
 updateReaderPosition(currentRendition.currentLocation());
 
 // Carrusel preparado para incorporar las miniaturas.
