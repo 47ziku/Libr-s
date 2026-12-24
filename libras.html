@@ -584,6 +584,14 @@ async function openEpub(book) {
     readerTitle.textContent = book.name;
     readerTopTitle.textContent = book.name;
     readerArea.innerHTML = "<p class='muted'>Abriendo libro...</p>";
+    console.log("LIBRAS DIAGNÓSTICO:", {
+  id: book.id,
+  nombre: book.name,
+  tipoArchivo: book.file?.constructor?.name,
+  tamano: book.file?.size,
+  ultimaPosicion: book.lastLocation,
+  progreso: book.lastProgress
+});
 
     readerControls.classList.remove("hidden");
     document.getElementById("readerOptions").classList.add("hidden");
