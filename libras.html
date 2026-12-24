@@ -730,7 +730,11 @@ console.log("LIBRAS: display terminado");
 
 readerPosition.textContent = "DIAGNÓSTICO: preparando páginas...";
 
+console.log("LIBRAS PRUEBA 1: antes de generar localizaciones");
+
 await currentEpub.locations.generate(1000);
+
+console.log("LIBRAS PRUEBA 2: localizaciones generadas correctamente");
 
 readerPosition.textContent = "DIAGNÓSTICO: actualización final...";
 
