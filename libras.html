@@ -710,29 +710,17 @@ console.log("LIBRAS RECUPERACIÓN:", {
   progreso: savedBook?.lastProgress
 });
 
-readerPosition.textContent = "DIAGNÓSTICO: mostrando página...";
+readerPosition.textContent = "DIAGNÓSTICO: mostrando página inicial...";
 
-if (lastLocation) {
-  try {
-    await Promise.race([
-      currentRendition.display(lastLocation),
-      new Promise((resolve, reject) => {
-        setTimeout(() => {
-          reject(new Error("Tiempo agotado recuperando la posición guardada"));
-        }, 6000);
-      })
-    ]);
+try {
+  await currentRendition.display();
 
-    console.log("LIBRAS: posición guardada recuperada.");
+  console.log("LIBRAS: página inicial mostrada correctamente.");
 
-  } catch (error) {
-    console.warn(
-      "LIBRAS: no se pudo recuperar la posición anterior. Abriendo desde el principio.",
-      error
-    );
-
-    await currentRendition.display();
-  }
+} catch (error) {
+  console.error("LIBRAS: error mostrando la página inicial:", error);
+  throw error;
+}
 
 } else {
   await currentRendition.display();
