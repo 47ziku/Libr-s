@@ -657,7 +657,7 @@ currentRendition = currentEpub.renderTo("readerArea", {
 });
 
 // Crear un segundo EPUB independiente para las miniaturas.
-thumbnailEpub = null;
+thumbnailEpub = ePub(book.file);
 
 thumbnailRendition = thumbnailEpub.renderTo(thumbnailContainer, {
   width: "540px",
@@ -856,7 +856,14 @@ pageSlider.onchange = () => {
   } catch (error) {
     readerArea.innerHTML =
       "<p>No se ha podido abrir este EPUB. Comprueba que el archivo sea válido.</p>";
-    console.error("Error al abrir EPUB:", error);
+
+    console.error("ERROR REAL AL ABRIR EPUB:", error);
+    console.error("Nombre:", error?.name);
+    console.error("Mensaje:", error?.message);
+    console.error("Pila:", error?.stack);
+
+    document.getElementById("readingPosition").textContent =
+      "Error: " + (error?.message || "Error desconocido");
   }
 }
 
