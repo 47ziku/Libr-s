@@ -657,7 +657,7 @@ currentRendition = currentEpub.renderTo("readerArea", {
 });
 
 // Crear un segundo EPUB independiente para las miniaturas.
-thumbnailEpub = ePub(book.file);
+thumbnailEpub = null;
 
 thumbnailRendition = thumbnailEpub.renderTo(thumbnailContainer, {
   width: "540px",
