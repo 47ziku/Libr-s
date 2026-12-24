@@ -693,6 +693,13 @@ const savedBook = await transaction(
 
 const lastLocation = savedBook?.lastLocation || book.lastLocation;
 
+console.log("LIBRAS RECUPERACIÓN:", {
+  id: savedBook?.id,
+  tienePosicion: !!lastLocation,
+  posicion: lastLocation,
+  progreso: savedBook?.lastProgress
+});
+
 readerPosition.textContent = "DIAGNÓSTICO: mostrando página...";
 
 if (lastLocation) {
