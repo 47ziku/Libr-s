@@ -597,17 +597,27 @@ async function openEpub(book) {
     document.getElementById("readerOptions").classList.add("hidden");
     readerPosition.textContent = "Abriendo libro...";
 
-    // Destruir primero el reproductor de páginas anterior.
-if (currentRendition) {
-  currentRendition.destroy();
-  currentRendition = null;
+    // LIMPIEZA CONTROLADA DEL LECTOR ANTERIOR
+
+try {
+  if (currentRendition) {
+    currentRendition.destroy();
+    currentRendition = null;
+  }
+} catch (error) {
+  console.error("Error cerrando lector anterior:", error);
 }
 
-// Después liberar el libro anterior.
-if (currentEpub) {
-  currentEpub.destroy();
-  currentEpub = null;
+try {
+  if (currentEpub) {
+    currentEpub.destroy();
+    currentEpub = null;
+  }
+} catch (error) {
+  console.error("Error liberando EPUB anterior:", error);
 }
+
+document.getElementById("readerArea").replaceChildren();
 
     currentEpub = ePub(book.file);
 readerArea.innerHTML = "";
