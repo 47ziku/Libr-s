@@ -537,6 +537,7 @@ function transaction(mode, action) {
 
 let currentEpub = null;
 let currentRendition = null;
+let currentBookId = null;
 
 // Lector independiente para generar miniaturas.
 let thumbnailEpub = null;
@@ -578,6 +579,7 @@ async function openEpub(book) {
   const readerPosition = document.getElementById("readingPosition");
 
   try {
+    currentBookId = book.id;
     document.querySelector('nav button[data-tab="reader"]').click();
     document.body.classList.add("reading-mode");
 
