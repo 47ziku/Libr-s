@@ -658,15 +658,11 @@ currentRendition = currentEpub.renderTo("readerArea", {
   spread: "none"
 });
 
-// Crear un segundo EPUB independiente para las miniaturas.
-thumbnailEpub = ePub(book.file);
+// PRUEBA: desactivar temporalmente el lector auxiliar.
+thumbnailEpub = null;
+thumbnailRendition = null;
 
-thumbnailRendition = thumbnailEpub.renderTo(thumbnailContainer, {
-  width: "540px",
-  height: "740px",
-  flow: "paginated",
-  spread: "none"
-});
+console.log("LIBRAS: lector auxiliar desactivado.");
 
     const pageSlider = document.getElementById("pageSlider");
 let isDraggingPageSlider = false;
