@@ -578,7 +578,10 @@ async function openEpub(book) {
   const readerTopTitle = document.getElementById("readerTopTitle");
   const readerPosition = document.getElementById("readingPosition");
 
+    let openStage = "inicio";
+
   try {
+    openStage = "limpieza del lector anterior";
     currentBookId = book.id;
     document.querySelector('nav button[data-tab="reader"]').click();
     document.body.classList.add("reading-mode");
