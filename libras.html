@@ -603,22 +603,20 @@ async function openEpub(book) {
 
 try {
   if (currentRendition) {
-    await currentRendition.destroy();
+    currentRendition.destroy();
     currentRendition = null;
   }
 
   if (currentEpub) {
-    await currentEpub.destroy();
     currentEpub = null;
   }
 
   if (thumbnailRendition) {
-    await thumbnailRendition.destroy();
+    thumbnailRendition.destroy();
     thumbnailRendition = null;
   }
 
   if (thumbnailEpub) {
-    await thumbnailEpub.destroy();
     thumbnailEpub = null;
   }
 
