@@ -637,7 +637,9 @@ readerArea.replaceChildren();
 
 console.log("LIBRAS: lector anterior cerrado correctamente.");
 
+openStage = "lectura del archivo";
 const epubData = await book.file.arrayBuffer();
+openStage = "creación del EPUB";
 currentEpub = ePub(epubData);
 readerArea.innerHTML = "";
 
@@ -668,6 +670,7 @@ thumbnailContainer.style.pointerEvents = "none";
 
 document.body.appendChild(thumbnailContainer);
 
+openStage = "creación del lector";
 currentRendition = currentEpub.renderTo("readerArea", {
   width: "100%",
   height: "100%",
@@ -731,7 +734,7 @@ console.log("LIBRAS: antes de comprobar currentEpub.ready");
 
 try {
   await Promise.race([
-    currentEpub.ready,
+    (openStage = "espera de currentEpub.ready", currentEpub.ready),
     new Promise((_, reject) =>
       setTimeout(() => reject(new Error("Tiempo agotado esperando currentEpub.ready")), 8000)
     )
@@ -742,6 +745,7 @@ try {
   readerPosition.textContent = "DIAGNÓSTICO: mostrando página...";
 
   await Promise.race([
+    openStage = "visualización de la página";
     currentRendition.display(),
     new Promise((_, reject) =>
       setTimeout(() => reject(new Error("Tiempo agotado esperando display()")), 8000)
@@ -763,6 +767,7 @@ console.log("LIBRAS PRUEBA 1: antes de generar localizaciones");
 
 console.log("LIBRAS PRUEBA 1: antes de generar localizaciones");
 
+openStage = "generación de localizaciones";
 await currentEpub.locations.generate(1000);
 
 console.log("LIBRAS PRUEBA 2: localizaciones generadas correctamente");
@@ -887,8 +892,9 @@ pageSlider.onchange = () => {
     console.error("Mensaje:", error?.message);
     console.error("Pila:", error?.stack);
 
-    document.getElementById("readingPosition").textContent =
-      "Error: " + (error?.message || "Error desconocido");
+        document.getElementById("readingPosition").textContent =
+      "Error en " + openStage + ": " +
+      (error?.message || "Error desconocido");
   }
 }
 
