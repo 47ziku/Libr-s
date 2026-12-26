@@ -722,15 +722,33 @@ console.log("LIBRAS RECUPERACIÓN:", {
   progreso: savedBook?.lastProgress
 });
 
-readerPosition.textContent = "DIAGNÓSTICO: mostrando página inicial...";
+readerPosition.textContent = "DIAGNÓSTICO: comprobando EPUB...";
+
+console.log("LIBRAS: antes de comprobar currentEpub.ready");
 
 try {
-  await currentRendition.display();
+  await Promise.race([
+    currentEpub.ready,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Tiempo agotado esperando currentEpub.ready")), 8000)
+    )
+  ]);
 
-  console.log("LIBRAS: página inicial mostrada correctamente.");
+  console.log("LIBRAS: currentEpub.ready completado.");
+
+  readerPosition.textContent = "DIAGNÓSTICO: mostrando página...";
+
+  await Promise.race([
+    currentRendition.display(),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Tiempo agotado esperando display()")), 8000)
+    )
+  ]);
+
+  console.log("LIBRAS: display terminado correctamente.");
 
 } catch (error) {
-  console.error("LIBRAS: error mostrando la página inicial:", error);
+  console.error("LIBRAS DIAGNÓSTICO:", error);
   throw error;
 }
 
