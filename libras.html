@@ -666,7 +666,7 @@ readerArea.replaceChildren();
 console.log("LIBRAS: lector anterior cerrado correctamente.");
 
 openStage = "lectura del archivo";
-const epubData = await readBookFile(book.file);
+const epubData = await readBookFile(book.id);
 openStage = "creación del EPUB";
 currentEpub = ePub(epubData);
 readerArea.innerHTML = "";
