@@ -768,11 +768,11 @@ try {
   openStage = "visualización de la página";
 
   await Promise.race([
-    currentRendition.display(),
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Tiempo agotado esperando display()")), 8000)
-    )
-  ]);
+  currentRendition.display(lastLocation || undefined),
+  new Promise((_, reject) =>
+    setTimeout(() => reject(new Error("Tiempo agotado esperando display()")), 8000)
+  )
+]);
 
   console.log("LIBRAS: display terminado correctamente.");
 
