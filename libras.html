@@ -733,10 +733,12 @@ readerPosition.textContent = "DIAGNÓSTICO: comprobando EPUB...";
 console.log("LIBRAS: antes de comprobar currentEpub.ready");
 
 try {
+    openStage = "visualización de la página";
+
   await Promise.race([
-    (openStage = "espera de currentEpub.ready", currentEpub.ready),
+    currentRendition.display(),
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Tiempo agotado esperando currentEpub.ready")), 8000)
+      setTimeout(() => reject(new Error("Tiempo agotado esperando display()")), 8000)
     )
   ]);
 
