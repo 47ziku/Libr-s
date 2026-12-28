@@ -1325,10 +1325,10 @@ addButton.addEventListener("click", async () => {
 
     addButton.textContent = "✓ Añadido";
   } catch (error) {
-    console.error("Error al añadir EPUB:", error);
-    addButton.textContent = "Error al descargar";
-    addButton.disabled = false;
-  }
+  console.error("Error al añadir EPUB:", error);
+  addButton.textContent = "Error: " + error.message;
+  addButton.disabled = false;
+}
 });
 
 info.append(title, author, language, format, addButton);
