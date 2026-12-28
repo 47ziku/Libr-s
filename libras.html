@@ -710,11 +710,8 @@ currentRendition = currentEpub.renderTo("readerArea", {
   spread: "none"
 });
 
-// PRUEBA: desactivar temporalmente el lector auxiliar.
-thumbnailEpub = null;
-thumbnailRendition = null;
-
-console.log("LIBRAS: lector auxiliar desactivado.");
+// El lector auxiliar se iniciará después de abrir la página principal.
+console.log("LIBRAS: lector auxiliar pendiente de iniciar.");
 
     const pageSlider = document.getElementById("pageSlider");
 let isDraggingPageSlider = false;
@@ -806,7 +803,8 @@ readerPosition.textContent = "DIAGNÓSTICO: actualización final...";
 
 updateReaderPosition(currentRendition.currentLocation());
 
-// MINIATURA REAL CON EL LECTOR EPUB AUXILIAR
+// MINIATURAS: LECTOR AUXILIAR INDEPENDIENTE
+
 const pageCarouselTrack = document.getElementById("pageCarouselTrack");
 pageCarouselTrack.replaceChildren();
 
@@ -830,24 +828,57 @@ thumbnailContainer.style.pointerEvents = "none";
 thumbnailItem.appendChild(thumbnailContainer);
 pageCarouselTrack.appendChild(thumbnailItem);
 
+async function startThumbnailReader() {
+  try {
+    thumbnailEpub = ePub(epubData);
+
+    await thumbnailEpub.ready;
+
+    if (thisOpenToken !== epubOpenToken) return;
+
+    thumbnailRendition = thumbnailEpub.renderTo(thumbnailContainer, {
+      width: "540px",
+      height: "740px",
+      flow: "paginated",
+      spread: "none"
+    });
+
+    const location = currentRendition.currentLocation();
+    const cfi = location?.start?.cfi;
+
+    if (cfi) {
+      await thumbnailRendition.display(cfi);
+    }
+
+    if (thisOpenToken !== epubOpenToken) return;
+
+    console.log("LIBRAS: miniatura generada correctamente.");
+
+  } catch (error) {
+    console.error("LIBRAS: error generando miniatura:", error);
+  }
+}
+
 async function updatePageThumbnail(location) {
   try {
     const cfi = location?.start?.cfi;
 
     if (!cfi || !thumbnailRendition) return;
+    if (thisOpenToken !== epubOpenToken) return;
 
     await thumbnailRendition.display(cfi);
 
-    console.log("LIBRAS: miniatura EPUB actualizada.");
+    console.log("LIBRAS: miniatura actualizada.");
 
   } catch (error) {
-    console.error("Error actualizando miniatura:", error);
+    console.error("LIBRAS: error actualizando miniatura:", error);
   }
 }
 
-await updatePageThumbnail(currentRendition.currentLocation());
-
 currentRendition.on("relocated", updatePageThumbnail);
+
+// La miniatura se prepara en segundo plano.
+startThumbnailReader();
 
 let pageSliderTimer = null;
 
