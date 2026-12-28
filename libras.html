@@ -1269,18 +1269,69 @@ async function searchOnlineBooks() {
       const format = document.createElement("small");
       format.textContent = "Formato disponible: EPUB";
 
-      const link = document.createElement("a");
-      link.href = "https://www.gutenberg.org/ebooks/" + book.id;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Ver ficha y descarga ↗";
-      link.style.display = "inline-block";
-      link.style.marginTop = "8px";
-      link.style.color = "var(--accent)";
-      link.style.fontWeight = "700";
-      link.style.fontSize = "14px";
+      const addButton = document.createElement("button");
+addButton.className = "action secondary";
+addButton.textContent = "＋ Añadir";
+addButton.style.width = "auto";
+addButton.style.marginTop = "8px";
 
-      info.append(title, author, language, format, link);
+addButton.addEventListener("click", async () => {
+  addButton.disabled = true;
+  addButton.textContent = "Descargando...";
+
+  try {
+    const epubEntry = Object.entries(book.formats || {}).find(
+      ([mime, url]) =>
+        mime.toLowerCase() === "application/epub+zip" && url
+    );
+
+    if (!epubEntry) {
+      throw new Error("No hay descarga EPUB disponible.");
+    }
+
+    const response = await fetch(epubEntry[1]);
+
+    if (!response.ok) {
+      throw new Error("No se pudo descargar el libro.");
+    }
+
+    const blob = await response.blob();
+
+    if (!blob.size) {
+      throw new Error("El archivo descargado está vacío.");
+    }
+
+    const safeTitle = book.title
+      .replace(/[\\/:*?"<>|]/g, "")
+      .trim();
+
+    const file = new File(
+      [blob],
+      safeTitle + ".epub",
+      { type: "application/epub+zip" }
+    );
+
+    await transaction("readwrite", store =>
+      store.add({
+        name: file.name,
+        type: "EPUB",
+        size: file.size,
+        file,
+        added: new Date().toISOString()
+      })
+    );
+
+    await renderBooks();
+
+    addButton.textContent = "✓ Añadido";
+  } catch (error) {
+    console.error("Error al añadir EPUB:", error);
+    addButton.textContent = "Error al descargar";
+    addButton.disabled = false;
+  }
+});
+
+info.append(title, author, language, format, addButton);
       row.append(icon, info);
       results.appendChild(row);
     });
