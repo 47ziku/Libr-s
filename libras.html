@@ -1182,6 +1182,142 @@ document.getElementById("themeReader").addEventListener("click", () => {
 });
 
 
+// BUSCADOR ONLINE: PROJECT GUTENBERG (GUTENDEX)
+
+async function searchOnlineBooks() {
+  const input = document.getElementById("bookSearchInput");
+  const results = document.getElementById("onlineBookResults");
+  const query = input.value.trim();
+
+  if (!query) {
+    results.textContent = "Escribe un título o autor para buscar.";
+    return;
+  }
+
+  results.textContent = "Buscando libros gratuitos...";
+
+  try {
+    // Buscar primero en español y después en todos los idiomas.
+    const spanishParams = new URLSearchParams({
+      search: query,
+      languages: "es"
+    });
+
+    const allParams = new URLSearchParams({
+      search: query
+    });
+
+    const [spanishResponse, allResponse] = await Promise.all([
+      fetch("https://gutendex.com/books/?" + spanishParams),
+      fetch("https://gutendex.com/books/?" + allParams)
+    ]);
+
+    if (!spanishResponse.ok || !allResponse.ok) {
+      throw new Error("No se pudo conectar con el catálogo.");
+    }
+
+    const spanishData = await spanishResponse.json();
+    const allData = await allResponse.json();
+
+    // Evitar libros repetidos y priorizar español.
+    const spanishBooks = spanishData.results || [];
+    const allBooks = allData.results || [];
+
+    const seen = new Set();
+
+    const books = [...spanishBooks, ...allBooks].filter(book => {
+      if (seen.has(book.id)) return false;
+      seen.add(book.id);
+      return true;
+    });
+
+    // Mostrar únicamente libros con descarga EPUB.
+    const availableBooks = books.filter(book =>
+      Object.entries(book.formats || {}).some(([mime, url]) =>
+        mime.toLowerCase().startsWith("application/epub+zip") && url
+      )
+    );
+
+    results.replaceChildren();
+
+    if (!availableBooks.length) {
+      results.textContent =
+        "No hemos encontrado libros EPUB para esa búsqueda. Prueba con otro título o autor.";
+      return;
+    }
+
+    const heading = document.createElement("p");
+    heading.className = "muted";
+    heading.textContent =
+      availableBooks.length + " libros encontrados. Los resultados en español aparecen primero.";
+
+    results.appendChild(heading);
+
+    availableBooks.forEach(book => {
+      const row = document.createElement("div");
+      row.className = "book";
+
+      const icon = document.createElement("span");
+      icon.className = "book-icon";
+      icon.textContent = "📚";
+
+      const info = document.createElement("div");
+      info.className = "book-info";
+
+      const title = document.createElement("strong");
+      title.textContent = book.title;
+
+      const author = document.createElement("small");
+      author.textContent = "Autor: " +
+        ((book.authors || []).map(person => person.name).join(", ") || "Desconocido");
+
+      const language = document.createElement("small");
+      language.textContent = "Idioma: " +
+        ((book.languages || []).join(", ").toUpperCase() || "No indicado");
+
+      const format = document.createElement("small");
+      format.textContent = "Formato disponible: EPUB";
+
+      const link = document.createElement("a");
+      link.href = "https://www.gutenberg.org/ebooks/" + book.id;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ver ficha y descarga ↗";
+      link.style.display = "inline-block";
+      link.style.marginTop = "8px";
+      link.style.color = "var(--accent)";
+      link.style.fontWeight = "700";
+      link.style.fontSize = "14px";
+
+      info.append(title, author, language, format, link);
+      row.append(icon, info);
+      results.appendChild(row);
+    });
+
+    const notice = document.createElement("p");
+    notice.className = "muted";
+    notice.textContent =
+      "Project Gutenberg ofrece obras gratuitas. Comprueba que su descarga y uso sean legales en tu país.";
+
+    results.appendChild(notice);
+
+  } catch (error) {
+    console.error("Error en el buscador de libros:", error);
+    results.textContent =
+      "No se pudo realizar la búsqueda: " + error.message;
+  }
+}
+
+document.getElementById("bookSearchButton")
+  .addEventListener("click", searchOnlineBooks);
+
+document.getElementById("bookSearchInput")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      searchOnlineBooks();
+    }
+  });
+
 (async () => {
   try {
     db = await openDatabase();
