@@ -32,8 +32,8 @@ header p { margin:7px 0 0; color:#d5e9df; }
 main { max-width:760px; margin:auto; padding:20px 16px 100px; }
 nav {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:7px;
+  grid-template-columns:repeat(5,1fr);
+  gap:5px;
   margin-bottom:20px;
 }
 nav button {
@@ -407,6 +407,7 @@ footer {
 <nav>
   <button class="active" data-tab="library">Biblioteca</button>
   <button data-tab="reader">Leer</button>
+  <button data-tab="search">Buscar</button>
   <button data-tab="convert">Convertir</button>
   <button data-tab="settings">Ajustes</button>
 </nav>
@@ -425,7 +426,37 @@ footer {
   </div>
 </section>
 
+<section id="search" class="hidden">
+  <div class="card">
+    <h2>Buscar libros gratuitos</h2>
+    <p class="muted">
+      Encuentra libros en bibliotecas digitales de todo el mundo
+      y añádelos directamente a tu colección.
+    </p>
 
+    <input
+      id="bookSearchInput"
+      type="search"
+      placeholder="Título, autor o palabras clave..."
+      style="width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:16px;"
+    >
+
+    <button class="action" id="bookSearchButton">
+      🔎 Buscar libros
+    </button>
+
+    <p class="muted">
+      Idioma prioritario: español · Otros idiomas disponibles.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Resultados</h2>
+    <div id="onlineBookResults" class="muted">
+      Escribe el título de un libro o el nombre de un autor para comenzar.
+    </div>
+  </div>
+</section>
 <section id="reader" class="hidden">
   <div class="card">
     <h2 id="readerTitle">Lector de libros</h2>
