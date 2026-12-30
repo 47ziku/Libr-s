@@ -228,6 +228,126 @@ export default {
       }
     }
 
+
+    // 2. DESCARGA DE LIBROS DE INTERNET ARCHIVE
+
+    const archiveId = requestUrl.searchParams.get("archiveId");
+    const archiveFile = requestUrl.searchParams.get("file");
+
+    if (archiveId !== null || archiveFile !== null) {
+      if (
+        !archiveId ||
+        !archiveFile ||
+        !/^[a-zA-Z0-9._-]+$/.test(archiveId) ||
+        !/^[a-zA-Z0-9._-]+\.(epub|pdf)$/i.test(archiveFile)
+      ) {
+        return new Response("Solicitud de descarga no válida", {
+          status: 400,
+          headers: corsHeaders
+        });
+      }
+
+      try {
+        const metadataResponse = await fetch(
+          "https://archive.org/metadata/" + encodeURIComponent(archiveId)
+        );
+
+        if (!metadataResponse.ok) {
+          throw new Error("No se pudieron comprobar los metadatos");
+        }
+
+        const metadata = await metadataResponse.json();
+        const info = metadata.metadata || {};
+
+        if (
+          info.licenseurl !==
+          "http://creativecommons.org/publicdomain/mark/1.0/"
+        ) {
+          return new Response("Licencia no autorizada", {
+            status: 403,
+            headers: corsHeaders
+          });
+        }
+
+        const collections = Array.isArray(info.collection)
+          ? info.collection
+          : [info.collection || ""];
+
+        const restricted = [
+          "printdisabled",
+          "inlibrary",
+          "controlleddigitallending"
+        ];
+
+        if (collections.some(item =>
+          restricted.includes(String(item).toLowerCase())
+        )) {
+          return new Response("Libro con acceso restringido", {
+            status: 403,
+            headers: corsHeaders
+          });
+        }
+
+        const fileEntry = (metadata.files || []).find(file =>
+          file.name === archiveFile &&
+          file.source !== "metadata"
+        );
+
+        if (!fileEntry) {
+          return new Response("Archivo no encontrado", {
+            status: 404,
+            headers: corsHeaders
+          });
+        }
+
+        const extension = archiveFile.split(".").pop().toLowerCase();
+
+        if (!["epub", "pdf"].includes(extension)) {
+          return new Response("Formato no permitido", {
+            status: 403,
+            headers: corsHeaders
+          });
+        }
+
+        const downloadUrl =
+          "https://archive.org/download/" +
+          encodeURIComponent(archiveId) + "/" +
+          encodeURIComponent(archiveFile);
+
+        const downloadResponse = await fetch(downloadUrl);
+
+        if (!downloadResponse.ok) {
+          throw new Error(
+            "Internet Archive respondió con código " +
+            downloadResponse.status
+          );
+        }
+
+        return new Response(downloadResponse.body, {
+          status: 200,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": extension === "epub"
+              ? "application/epub+zip"
+              : "application/pdf",
+            "Content-Disposition":
+              'attachment; filename="' + archiveFile + '"',
+            "Cache-Control": "no-store"
+          }
+        });
+
+      } catch (error) {
+        return new Response(
+          "Error al descargar de Internet Archive: " + error.message,
+          {
+            status: 502,
+            headers: corsHeaders
+          }
+        );
+      }
+    }
+
+
     // 2. DESCARGA DE LIBROS EPUB
 
     const downloadUrl = requestUrl.searchParams.get("url");
